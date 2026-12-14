@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}{% block title %}{{ video.title }}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ video.title }}</h1><p class="muted">{{ video.size_bytes|filesizeformat }} · uploaded {{ video.created_at|date:"d M Y" }}{% if video.product %} · {{ video.product }}{% endif %}</p></div>
+<div><a class="btn" href="{% url 'schedule_create' %}?video={{ video.pk }}">Schedule</a>
+<a class="btn ghost" href="{% url 'video_edit' video.pk %}">Edit details</a>
+<form class="inline" method="post" action="{% url 'video_delete' video.pk %}" onsubmit="return confirm('Delete this video file?')">{% csrf_token %}<button class="btn danger">Delete</button></form></div></div>
+<div class="grid cols-2">
+<div class="panel"><h2>Preview</h2><video controls preload="metadata" {% if video.thumbnail %}poster="{{ video.thumbnail.url }}"{% endif %} src="{{ video.file.url }}"></video></div>
+<div class="panel"><h2>Details</h2><p style="white-space:pre-line">{{ video.description|default:"No description." }}</p>
+{% if video.tag_list %}<p class="small muted">Tags: {{ video.tag_list|join:", " }}</p>{% endif %}
+<h2 style="margin-top:1.25rem">Schedule history</h2>
+{% for p in posts %}<p class="small"><span class="badge s-{{ p.status }}">{{ p.get_status_display }}</span> {{ p.publish_at|date:"d M Y, H:i" }}{% if p.youtube_url %} · <a href="{{ p.youtube_url }}" target="_blank" rel="noopener">YouTube</a>{% endif %}</p>
+{% empty %}<p class="small muted">Not scheduled yet.</p>{% endfor %}</div>
+</div>
+{% endblock %}

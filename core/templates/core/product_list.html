@@ -1,0 +1,14 @@
+{% extends 'core/base.html' %}{% block title %}Products{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Products</h1><p class="muted">Upload photos from several angles for each product.</p></div>
+<a class="btn" href="{% url 'product_create' %}">New product</a></div>
+{% if products %}
+<div class="grid cols-cards">
+{% for p in products %}
+<a class="card" href="{{ p.get_absolute_url }}" style="text-decoration:none;color:inherit">
+  {% with img=p.images.all.0 %}{% if img %}<img class="thumb" src="{{ img.image.url }}" alt="{{ p.name }}">{% else %}<div class="thumb"></div>{% endif %}{% endwith %}
+  <div class="body"><h3>{{ p.name }}</h3><div class="small muted">{{ p.images.all|length }} photo{{ p.images.all|length|pluralize }}</div></div>
+</a>
+{% endfor %}</div>
+{% else %}<div class="panel empty"><p>No products yet.</p><a class="btn" href="{% url 'product_create' %}">Add your first product</a></div>{% endif %}
+{% endblock %}

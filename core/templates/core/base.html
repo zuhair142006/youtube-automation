@@ -1,0 +1,30 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Video Scheduler{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'core/app.css' %}">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="{% url 'dashboard' %}">Video Scheduler<small>Product videos to YouTube</small></a>
+    <nav aria-label="Main">
+      {% url 'dashboard' as u_dash %}{% url 'product_list' as u_prod %}{% url 'video_list' as u_vid %}{% url 'youtube_settings' as u_yt %}
+      <a href="{{ u_dash }}" class="{% if request.path == u_dash %}active{% endif %}">Dashboard</a>
+      <a href="{{ u_prod }}" class="{% if '/products' in request.path %}active{% endif %}">Products</a>
+      <a href="{{ u_vid }}" class="{% if '/videos' in request.path %}active{% endif %}">Videos</a>
+      <a href="{% url 'schedule_create' %}" class="{% if '/schedule' in request.path %}active{% endif %}">Schedule</a>
+      <a href="{{ u_yt }}" class="{% if '/youtube' in request.path %}active{% endif %}">YouTube account</a>
+    </nav>
+    <div class="who">{{ request.user.username }}<br>
+      <form class="inline" method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Log out</button></form></div>
+  </aside>
+  <main>
+    {% if messages %}<div class="msgs" role="status">{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body></html>

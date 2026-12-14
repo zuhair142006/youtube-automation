@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Dashboard</h1>
+  <p class="muted">{{ video_count }} video{{ video_count|pluralize }} · {{ product_count }} product{{ product_count|pluralize }}
+    {% if account %}· Channel: <strong>{{ account.channel_title }}</strong>{% endif %}</p></div>
+  <a class="btn" href="{% url 'schedule_create' %}">Schedule a video</a>
+</div>
+
+{% if not account %}<div class="notice">No YouTube channel connected yet. <a href="{% url 'youtube_settings' %}">Connect your account</a> to publish.</div>{% endif %}
+
+<section class="pipeline" aria-label="Publishing pipeline">
+  <h2>Publishing pipeline</h2>
+  <div class="pipe-bar" role="img" aria-label="Status breakdown">
+    {% for label, n, key in pipeline %}{% if n %}<span class="s-{{ key }}" style="flex:{{ n }}"></span>{% endif %}{% endfor %}
+  </div>
+  <div class="pipe-legend">
+    {% for label, n, key in pipeline %}
+    <a href="?status={{ key }}" class="s-{{ key }} {% if status == key %}on{% endif %}"><b>{{ n }}</b>{{ label }}</a>
+    {% endfor %}
+  </div>
+  {% if status %}<p class="small"><a href="{% url 'dashboard' %}">Show all posts</a></p>{% endif %}
+</section>
+
+<h2>{% if status %}Filtered posts{% else %}All posts{% endif %}</h2>
+{% if posts %}
+<div class="table-wrap"><table>
+<thead><tr><th>Title</th><th>Publish time</th><th>Status</th><th>Result</th><th>Actions</th></tr></thead>
+<tbody>
+{% for p in posts %}
+<tr>
+  <td><strong>{{ p.title }}</strong><div class="small muted">{{ p.get_privacy_display }}</div></td>
+  <td>{{ p.publish_at|date:"d M Y, H:i" }}{% if p.is_overdue %}<div class="small muted">due now</div>{% endif %}</td>
+  <td><span class="badge s-{{ p.status }}">{{ p.get_status_display }}</span>{% if p.attempts > 1 %}<div class="small muted">attempt {{ p.attempts }}</div>{% endif %}</td>
+  <td>{% if p.youtube_url %}<a href="{{ p.youtube_url }}" target="_blank" rel="noopener">Watch on YouTube</a>
+      <div class="small muted">{{ p.published_at|date:"d M, H:i" }}</div>{% endif %}
+      {% if p.error_message %}<div class="err">{{ p.error_message }}</div>{% endif %}</td>
+  <td><div class="actions">
+    {% if p.status == 'pending' %}
+      <form class="inline" method="post" action="{% url 'schedule_publish_now' p.pk %}">{% csrf_token %}<button class="btn sm">Publish now</button></form>
+    {% endif %}
+    {% if p.status == 'failed' %}
+      <form class="inline" method="post" action="{% url 'schedule_retry' p.pk %}">{% csrf_token %}<button class="btn sm">Retry</button></form>
+    {% endif %}
+    {% if p.is_editable %}<a class="btn ghost sm" href="{% url 'schedule_edit' p.pk %}">Edit</a>{% endif %}
+    {% if p.status != 'processing' %}
+      <form class="inline" method="post" action="{% url 'schedule_delete' p.pk %}" onsubmit="return confirm('Remove this post from the schedule?')">{% csrf_token %}<button class="btn danger sm">Delete</button></form>
+    {% endif %}
+  </div></td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}
+<div class="panel empty"><p>{% if status %}No posts with this status.{% else %}Nothing scheduled yet.{% endif %}</p>
+  <a class="btn" href="{% url 'schedule_create' %}">Schedule your first video</a></div>
+{% endif %}
+{% endblock %}

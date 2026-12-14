@@ -1,0 +1,9 @@
+{% load static %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log in</title><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'core/app.css' %}"></head><body>
+<div class="auth"><div class="panel">
+<h1>Log in</h1>
+<form method="post">{% csrf_token %}{% include 'core/_fields.html' with form=form %}
+<button class="btn" type="submit">Log in</button></form>
+<p class="small muted">New here? <a href="{% url 'register' %}">Create an account</a></p>
+</div></div></body></html>

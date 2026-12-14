@@ -1,0 +1,12 @@
+{% extends 'core/base.html' %}{% block title %}Videos{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Videos</h1><p class="muted">Finished videos waiting to be scheduled.</p></div>
+<a class="btn" href="{% url 'video_upload' %}">Upload video</a></div>
+{% if videos %}
+<div class="table-wrap"><table><thead><tr><th>Title</th><th>Product</th><th>Size</th><th>Uploaded</th><th></th></tr></thead><tbody>
+{% for v in videos %}<tr><td><a href="{{ v.get_absolute_url }}"><strong>{{ v.title }}</strong></a></td>
+<td>{{ v.product|default:"—" }}</td><td>{{ v.size_bytes|filesizeformat }}</td><td>{{ v.created_at|date:"d M Y" }}</td>
+<td><a class="btn sm" href="{% url 'schedule_create' %}?video={{ v.pk }}">Schedule</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="panel empty"><p>No videos uploaded yet.</p><a class="btn" href="{% url 'video_upload' %}">Upload your first video</a></div>{% endif %}
+{% endblock %}

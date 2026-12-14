@@ -1,0 +1,17 @@
+{% extends 'core/base.html' %}{% block title %}YouTube account{% endblock %}
+{% block content %}
+<div class="head"><h1>YouTube account</h1></div>
+{% if mock %}<div class="notice"><strong>Simulated mode.</strong> No Google keys are set, so connecting and publishing are simulated for demonstration. Add your Google keys to <code>.env</code> to publish for real.</div>{% endif %}
+<div class="panel form-narrow">
+{% if account %}
+  <h2>Connected</h2>
+  <p><strong>{{ account.channel_title }}</strong><br><span class="muted small">Channel ID {{ account.channel_id }} · connected {{ account.connected_at|date:"d M Y" }}</span></p>
+  <p class="small muted">Disconnecting deletes the stored tokens. Scheduled posts will fail until you reconnect.</p>
+  <form method="post" action="{% url 'youtube_disconnect' %}" onsubmit="return confirm('Disconnect this YouTube account?')">{% csrf_token %}<button class="btn danger">Disconnect</button></form>
+{% else %}
+  <h2>Connect your channel</h2>
+  <p class="muted">You will be sent to Google to approve uploading videos on your behalf. We never see your password.</p>
+  <form method="post" action="{% url 'youtube_connect' %}">{% csrf_token %}<button class="btn">Connect YouTube</button></form>
+{% endif %}
+</div>
+{% endblock %}
