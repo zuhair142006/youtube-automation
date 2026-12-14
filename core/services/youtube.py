@@ -37,23 +37,36 @@ def _client_config():
     }
 
 
-def build_flow(state=None):
+def build_flow(state=None, code_verifier=None):
+    """Build an OAuth flow, preserving PKCE state across the browser redirect.
+
+    A fresh flow is created on the callback, so the original verifier must be
+    supplied from the Django session. On the first leg the library generates it.
+    """
     from google_auth_oauthlib.flow import Flow
-    flow = Flow.from_client_config(_client_config(), scopes=settings.YOUTUBE_SCOPES, state=state)
+    flow = Flow.from_client_config(
+        _client_config(),
+        scopes=settings.YOUTUBE_SCOPES,
+        state=state,
+        code_verifier=code_verifier,
+        autogenerate_code_verifier=(code_verifier is None),
+    )
     flow.redirect_uri = settings.GOOGLE_REDIRECT_URI
     return flow
 
 
 def get_authorization_url():
-    """Returns (url, state). access_type=offline + prompt=consent => refresh token."""
+    """Returns (url, state, code_verifier); keeps OAuth PKCE enabled."""
     flow = build_flow()
     url, state = flow.authorization_url(access_type="offline", prompt="consent", include_granted_scopes="true")
-    return url, state
+    return url, state, flow.code_verifier
 
 
-def finish_authorization(user, state, authorization_response):
+def finish_authorization(user, state, authorization_response, code_verifier):
     """Exchange the callback for tokens, read the channel, and store everything encrypted."""
-    flow = build_flow(state=state)
+    if not code_verifier:
+        raise YouTubeError("The OAuth security verifier was missing from your browser session. Start the connection again.")
+    flow = build_flow(state=state, code_verifier=code_verifier)
     flow.fetch_token(authorization_response=authorization_response)
     creds = flow.credentials
     if not creds.refresh_token:

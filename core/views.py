@@ -270,21 +270,25 @@ def youtube_connect(request):
         youtube.connect_mock_account(request.user)
         messages.success(request, "Demo channel connected (simulated mode).")
         return redirect("youtube_settings")
-    url, state = youtube.get_authorization_url()
+    url, state, code_verifier = youtube.get_authorization_url()
     request.session["yt_oauth_state"] = state
+    request.session["yt_oauth_code_verifier"] = code_verifier
     return redirect(url)
 
 
 @login_required
 def youtube_callback(request):
     state = request.session.pop("yt_oauth_state", None)
+    code_verifier = request.session.pop("yt_oauth_code_verifier", None)
     if request.GET.get("error"):
         messages.error(request, "Google authorization was cancelled or denied.")
         return redirect("youtube_settings")
     if not state or state != request.GET.get("state"):
         return HttpResponseBadRequest("Invalid OAuth state. Please start the connection again.")
     try:
-        account = youtube.finish_authorization(request.user, state, request.build_absolute_uri())
+        account = youtube.finish_authorization(
+            request.user, state, request.build_absolute_uri(), code_verifier
+        )
         messages.success(request, f"Connected to “{account.channel_title}”.")
     except youtube.YouTubeError as exc:
         messages.error(request, str(exc))
